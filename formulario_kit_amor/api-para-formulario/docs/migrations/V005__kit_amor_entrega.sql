@@ -1,0 +1,3 @@
+ALTER TABLE kit_amor
+    ADD COLUMN status_entrega VARCHAR(255) NULL DEFAULT NULL,
+    ADD COLUMN data_entrega DATE NULL DEFAULT NULL;

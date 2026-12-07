@@ -80,6 +80,15 @@ public class MadrinhaService {
         if (!repository.existsById(id)) {
             throw new IdNotFoundException("ID MADRINHA: " + id + " N├úo Encontrado");
         }
+        boolean vinculadaAoPonto = repository.findById(id)
+                .map(m -> m.getColaboradorId() != null && !m.getColaboradorId().isBlank())
+                .orElse(false);
+        if (vinculadaAoPonto) {
+            // a sincronizacao com o ponto facial recriaria o cadastro
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Madrinha vinculada ao ponto facial. Altere o status para Desassociada.");
+        }
         repository.deleteById(id);
     }
 

@@ -82,6 +82,7 @@ class DadosMedicosServiceTest {
     void create_deveSalvarECarregarResponse() {
         Arquivo arquivo = new Arquivo();
         arquivo.setId(1);
+        arquivo.setTipo("RELATORIO_MEDICO");
         Paciente paciente = new Paciente();
         paciente.setId(1);
         arquivo.setPaciente(paciente);
@@ -103,6 +104,7 @@ class DadosMedicosServiceTest {
     void update_quandoExiste_deveAtualizarCampos() {
         Arquivo arquivo = new Arquivo();
         arquivo.setId(1);
+        arquivo.setTipo("RELATORIO_MEDICO");
         Paciente paciente = new Paciente();
         paciente.setId(1);
         arquivo.setPaciente(paciente);

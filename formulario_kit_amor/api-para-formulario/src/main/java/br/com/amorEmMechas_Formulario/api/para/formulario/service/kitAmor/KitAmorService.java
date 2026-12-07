@@ -76,6 +76,20 @@ public class KitAmorService {
         repository.deleteById(id);
     }
 
+    /** Atualiza cor e andamento da entrega; a data e preenchida quando o kit e entregue. */
+    public KitAmorResponseDto atualizarEntrega(Integer id, br.com.amorEmMechas_Formulario.api.para.formulario.dto.kitAmor.KitEntregaRequestDto dto) {
+        KitAmor kit = repository.findById(id)
+                .orElseThrow(() -> new IdNotFoundException("ID KIT AMOR: " + id + " Nao Encontrado"));
+        kit.setCorPeruca(dto.corPeruca().strip());
+        kit.setStatusEntrega(dto.statusEntrega());
+        if (!"ENTREGUE".equals(dto.statusEntrega())) {
+            kit.setDataEntrega(null);
+        } else if (kit.getDataEntrega() == null) {
+            kit.setDataEntrega(LocalDate.now());
+        }
+        return mapper.toResponse(repository.save(kit));
+    }
+
     public KitAmorResponseDto update (Integer id, KitAmorRequestDto dto){
         Solicitante solicitante = solicitanteRepository.findById(dto.getSolicitanteId())
                 .orElseThrow(() -> new IdNotFoundException("ID SOLICITANTE: "

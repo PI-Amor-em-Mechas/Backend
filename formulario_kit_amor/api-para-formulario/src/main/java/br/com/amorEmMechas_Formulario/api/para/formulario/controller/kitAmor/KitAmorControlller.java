@@ -65,6 +65,14 @@ public class KitAmorControlller {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
+    @Operation(summary = "Atualiza a cor e o status de entrega de um kit")
+    @org.springframework.web.bind.annotation.PatchMapping("/{id}/entrega")
+    public ResponseEntity<KitAmorResponseDto> atualizarEntrega(
+            @PathVariable Integer id,
+            @RequestBody @Valid br.com.amorEmMechas_Formulario.api.para.formulario.dto.kitAmor.KitEntregaRequestDto dto) {
+        return ResponseEntity.ok(service.atualizarEntrega(id, dto));
+    }
+
     @Operation(summary = "Lista todos os kits do amor com filtros opcionais")
     @ApiResponse(responseCode = "200", description = "Lista retornada com sucesso")
     @GetMapping

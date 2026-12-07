@@ -12,7 +12,6 @@ public class MadrinhaRequestDto {
     private String nomeCompleto;
 
     @Email
-    @NotBlank
     private String email;
 
     @NotNull
@@ -27,6 +26,11 @@ public class MadrinhaRequestDto {
     private String status;
 
     private String colaboradorId;
+
+    @jakarta.validation.constraints.AssertTrue(message = "E-mail e obrigatorio")
+    public boolean isEmailInformado() {
+        return (email != null && !email.isBlank()) || (colaboradorId != null && !colaboradorId.isBlank());
+    }
 
     public String getNomeCompleto() {
         return nomeCompleto;

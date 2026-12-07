@@ -64,6 +64,7 @@ public class PacienteMapper {
         dto.setDtConsentimento(paciente.getDtConsentimento());
         dto.setFinalidadeTratamento(paciente.getFinalidadeTratamento());
         dto.setDadosAnonimizados(paciente.getDadosAnonimizados());
+        dto.setStatusSolicitacao(paciente.getStatusSolicitacao());
 
         // ENDERE├çO
         if (paciente.getEndereco() != null) {

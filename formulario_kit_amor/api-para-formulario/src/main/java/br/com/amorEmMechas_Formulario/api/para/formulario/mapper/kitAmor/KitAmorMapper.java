@@ -23,6 +23,8 @@ public class KitAmorMapper {
         KitAmorResponseDto dto = new KitAmorResponseDto();
         dto.setId(kitAmor.getId());
         dto.setCorPeruca(kitAmor.getCorPeruca());
+        dto.setStatusEntrega(kitAmor.getStatusEntrega());
+        dto.setDataEntrega(kitAmor.getDataEntrega());
 
         if (kitAmor.getSolicitante() != null) {
             dto.setSolicitanteId(kitAmor.getSolicitante().getId());

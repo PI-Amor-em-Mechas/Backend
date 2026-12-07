@@ -38,6 +38,15 @@ public class PacienteResponseDto {
     private LocalDateTime dtConsentimento;
     private String finalidadeTratamento;
     private Boolean dadosAnonimizados;
+    private br.com.amorEmMechas_Formulario.api.para.formulario.entity.paciente.StatusSolicitacao statusSolicitacao;
+
+    public br.com.amorEmMechas_Formulario.api.para.formulario.entity.paciente.StatusSolicitacao getStatusSolicitacao() {
+        return statusSolicitacao;
+    }
+
+    public void setStatusSolicitacao(br.com.amorEmMechas_Formulario.api.para.formulario.entity.paciente.StatusSolicitacao statusSolicitacao) {
+        this.statusSolicitacao = statusSolicitacao;
+    }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String applicationToken;

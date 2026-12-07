@@ -138,32 +138,41 @@ public class PacienteService {
     @Transactional(readOnly = true)
     public Page<PacienteResponseDto> findAll(Pageable pageable) {
         return repository.findAll(pageable)
-                .map(p -> {
-                    PacienteResponseDto dto = mapper.toResponse(p);
-                    dto.setCpf(mascaraCpf(p.getCpf()));
-                    return dto;
-                });
+                .map(this::respostaDeLista);
     }
 
     @Transactional(readOnly = true)
     public Page<PacienteResponseDto> findWithFilters(String estado, LocalDate dataInicio, LocalDate dataFim, Pageable pageable) {
         return repository.findWithFilters(estado, dataInicio, dataFim, pageable)
-                .map(p -> {
-                    PacienteResponseDto dto = mapper.toResponse(p);
-                    dto.setCpf(mascaraCpf(p.getCpf()));
-                    return dto;
-                });
+                .map(this::respostaDeLista);
     }
 
     @Transactional(readOnly = true)
     public Page<PacienteResponseDto> findApproved(String estado, LocalDate dataInicio, LocalDate dataFim,
                                                   Pageable pageable) {
         return repository.findByStatus(StatusSolicitacao.CONCLUIDA, estado, dataInicio, dataFim, pageable)
-                .map(p -> {
-                    PacienteResponseDto dto = mapper.toResponse(p);
-                    dto.setCpf(mascaraCpf(p.getCpf()));
-                    return dto;
-                });
+                .map(this::respostaDeLista);
+    }
+
+    private PacienteResponseDto respostaDeLista(Paciente paciente) {
+        PacienteResponseDto dto = mapper.toResponse(paciente);
+        dto.setCpf(mascaraCpf(paciente.getCpf()));
+        var medicos = dto.getDadosMedicos();
+        if (medicos == null) return dto;
+        if (!podeVerDadosMedicos()) {
+            dto.setDadosMedicos(null);
+            return dto;
+        }
+        medicos.setMotivo(phiEncryptionUtil.decryptIfEncrypted(medicos.getMotivo()));
+        medicos.setTipoCancer(phiEncryptionUtil.decryptIfEncrypted(medicos.getTipoCancer()));
+        medicos.setJustificativa(phiEncryptionUtil.decryptIfEncrypted(medicos.getJustificativa()));
+        return dto;
+    }
+
+    private boolean podeVerDadosMedicos() {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream().anyMatch(a ->
+                List.of("ROLE_ADMIN", "ROLE_MEDICO", "ROLE_ENFERMEIRO").contains(a.getAuthority()));
     }
 
     @Transactional(readOnly = true)

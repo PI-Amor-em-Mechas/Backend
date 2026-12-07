@@ -8,6 +8,24 @@ public class KitAmorResponseDto {
 
     private Integer id;
     private String corPeruca;
+    private String statusEntrega;
+    private java.time.LocalDate dataEntrega;
+
+    public String getStatusEntrega() {
+        return statusEntrega;
+    }
+
+    public void setStatusEntrega(String statusEntrega) {
+        this.statusEntrega = statusEntrega;
+    }
+
+    public java.time.LocalDate getDataEntrega() {
+        return dataEntrega;
+    }
+
+    public void setDataEntrega(java.time.LocalDate dataEntrega) {
+        this.dataEntrega = dataEntrega;
+    }
     private SolicitanteResponseDto solicitante;
     private PacienteResponseDto paciente;
     private Integer solicitanteId;
