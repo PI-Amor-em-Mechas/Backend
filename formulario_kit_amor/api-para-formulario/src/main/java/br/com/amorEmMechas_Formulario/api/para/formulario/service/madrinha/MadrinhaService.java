@@ -70,6 +70,28 @@ public class MadrinhaService {
                 .toList();
     }
 
+    /** Pontos e atividades da madrinha. Os horarios sao gravados em UTC (sufixo Z). */
+    public java.util.Map<String, Object> registros(Integer id) {
+        Madrinha madrinha = repository.findById(id)
+                .orElseThrow(() -> new IdNotFoundException("ID MADRINHA: " + id + " Nao Encontrado"));
+        String colaboradorId = madrinha.getColaboradorId();
+        if (colaboradorId == null || colaboradorId.isBlank()) {
+            return java.util.Map.of("pontos", List.of(), "atividades", List.of());
+        }
+        var pontos = repository.findPontosByColaboradorId(colaboradorId).stream()
+                .map(linha -> java.util.Map.of("dataHora", emUtc(linha[0]), "tipo", String.valueOf(linha[1])))
+                .toList()
+                .reversed();
+        var atividades = repository.findAtividadesByColaboradorId(colaboradorId).stream()
+                .map(linha -> java.util.Map.of("dataHora", emUtc(linha[0]), "texto", String.valueOf(linha[1])))
+                .toList();
+        return java.util.Map.of("pontos", pontos, "atividades", atividades);
+    }
+
+    private String emUtc(Object valor) {
+        return toLocalDateTime(valor).format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME) + "Z";
+    }
+
     public MadrinhaResponseDto findById(Integer id) {
         Madrinha entity = repository.findById(id)
                 .orElseThrow(() -> new IdNotFoundException("ID MADRINHA: " + id + " N├úo Encontrado"));

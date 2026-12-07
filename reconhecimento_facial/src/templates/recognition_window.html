@@ -18,14 +18,16 @@
           <span class="step-dot">3</span>
         </div>
         <header class="video-header">
-          <h1>Reconhecimento em Tempo Real</h1>
+          <h1>Registrar ponto</h1>
           <p id="recognitionHint">Mantenha o rosto centralizado. O sistema avisa quando estiver pronto para confirmar.</p>
         </header>
 
-        <video id="cameraFeed" autoplay muted playsinline></video>
+        <div class="camera-stage">
+          <video id="cameraFeed" autoplay muted playsinline></video>
+          <div class="face-guide" aria-hidden="true"></div>
+          <div id="statusBox" class="status overlay-status">Inicializando c&acirc;mera...</div>
+        </div>
         <canvas id="captureCanvas" class="hidden"></canvas>
-
-        <div id="statusBox" class="status overlay-status">Inicializando camera...</div>
       </section>
     </main>
 
@@ -54,16 +56,21 @@
       <header class="voice-header">
         <h1>&#127908; Comando de Voz</h1>
         <p id="voiceUserInfo" class="voice-user-badge">-</p>
-        <p class="voice-instruction">Fale seu comando.<br>Diga <strong>"salvar"</strong> ao final para gravar ou <strong>"apagar"</strong> para descartar.</p>
+        <ol class="voice-instruction voice-howto">
+          <li>Espere a sauda&ccedil;&atilde;o terminar</li>
+          <li>Fale a atividade</li>
+          <li>Diga <strong>"salvar"</strong></li>
+        </ol>
+        <p class="voice-tip">Errou? Diga <strong>"apagar"</strong>. O ponto j&aacute; est&aacute; registrado; a atividade &eacute; opcional.</p>
       </header>
 
       <div class="voice-display">
         <div class="voice-block">
-          <p id="voiceAccumulatedLabel" class="voice-label">Texto acumulado:</p>
+          <p id="voiceAccumulatedLabel" class="voice-label">Sua atividade:</p>
           <p id="voiceAccumulated" class="voice-text">-</p>
         </div>
         <div class="voice-block voice-block-partial">
-          <p id="voicePartialLabel" class="voice-label">Reconhecendo agora:</p>
+          <p id="voicePartialLabel" class="voice-label">Ouvindo agora:</p>
           <p id="voicePartial" class="voice-text partial">...</p>
         </div>
       </div>

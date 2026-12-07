@@ -1094,3 +1094,50 @@ h1 {
     padding: 32px 20px 24px;
   }
 }
+
+/* ===== Melhorias de UX (somente visual) ===== */
+.btn { border-radius: 12px; transition: transform .12s ease, box-shadow .12s ease; }
+.btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(241, 18, 134, .22); }
+.btn:focus-visible { outline: 3px solid #ffb3d9; outline-offset: 2px; }
+
+.home-steps { list-style: none; counter-reset: passo; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; padding: 0; }
+.home-steps li { counter-increment: passo; background: #fdf0f7; border: 1px solid #f8cfe4; border-radius: 12px; padding: 12px 8px; text-align: center; font-size: .85rem; color: var(--muted); }
+.home-steps li::before { content: counter(passo); display: block; margin: 0 auto 6px; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; }
+.home-steps strong { color: var(--ink); }
+
+/* nome de cada etapa embaixo do numero */
+.video-step-indicator, .voice-step-indicator { padding-bottom: 26px; }
+.video-step-indicator { display: flex; justify-content: center; align-items: center; padding-top: 14px; }
+.step-dot { position: relative; }
+.step-dot::after { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: 600; color: #f7d9e8; white-space: nowrap; }
+.step-dot:nth-of-type(1)::after { content: "Rosto"; }
+.step-dot:nth-of-type(3)::after { content: "Atividade"; }
+.step-dot:nth-of-type(5)::after { content: "Resumo"; }
+
+/* guia para posicionar o rosto */
+.camera-stage { position: relative; }
+.camera-stage #cameraFeed { max-height: calc(100vh - 230px); }
+.face-guide { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); height: 72%; aspect-ratio: 3 / 4; border: 3px dashed rgba(255, 255, 255, .85); border-radius: 50%; box-shadow: 0 0 0 2000px rgba(20, 10, 16, .38); pointer-events: none; }
+.camera-stage { overflow: hidden; }
+.camera-stage .overlay-status { top: auto; bottom: 14px; left: 50%; transform: translateX(-50%); width: max-content; text-align: center; font-weight: 600; z-index: 2; }
+
+/* confirmacao em destaque */
+.identity-toast .actions .btn { min-height: 48px; font-size: 1.05rem; flex: 1; }
+.identity-content h2 { font-size: 1.25rem; }
+.identity-message { font-weight: 700; }
+
+/* etapa da atividade */
+.voice-howto { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; counter-reset: voz; padding: 0; margin: 14px 0 8px; }
+.voice-howto li { counter-increment: voz; background: rgba(241, 18, 134, .14); border: 1px solid #6f1d49; border-radius: 999px; padding: 8px 14px; font-size: .95rem; }
+.voice-howto li::before { content: counter(voz) ". "; font-weight: 700; color: #ff8cc6; }
+.voice-tip { margin: 0; font-size: .88rem; opacity: .8; }
+.voice-text { font-size: 1.35rem; }
+.voice-btn-lg { min-height: 56px; }
+
+@media (max-width: 600px) {
+  .home-steps { grid-template-columns: 1fr; }
+  .face-guide { height: 62%; }
+}
+
+/* sem area vazia acima das etapas 2 e 3 */
+.recognition-page:has(.video-panel.hidden) { min-height: 0; padding: 0; }

@@ -29,4 +29,12 @@ public interface MadrinhaRepository extends JpaRepository<Madrinha, Integer> {
             ORDER BY p.data_hora
             """, nativeQuery = true)
     List<Object[]> findPontosByColaboradorId(@Param("colaboradorId") String colaboradorId);
+
+    @Query(value = """
+            SELECT v.criado_em, v.texto
+            FROM comando_voz v
+            WHERE v.colaborador_id = :colaboradorId
+            ORDER BY v.criado_em DESC
+            """, nativeQuery = true)
+    List<Object[]> findAtividadesByColaboradorId(@Param("colaboradorId") String colaboradorId);
 }

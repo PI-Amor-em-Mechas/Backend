@@ -52,6 +52,12 @@ public class MadrinhaController {
         return ResponseEntity.ok(service.findAll());
     }
 
+    @Operation(summary = "Lista os pontos e as atividades da madrinha")
+    @GetMapping("/{id}/registros")
+    public ResponseEntity<java.util.Map<String, Object>> registros(@PathVariable Integer id) {
+        return ResponseEntity.ok(service.registros(id));
+    }
+
     @Operation(summary = "Busca madrinha por ID")
     @ApiResponse(responseCode = "200", description = "Madrinha encontrada")
     @ApiResponse(responseCode = "404", description = "Madrinha n├úo encontrada")
