@@ -60,7 +60,13 @@ def export(employee_id: str):
         data = export_employee_data(employee_id)
     except ValueError as exc:
         return jsonify({"status": "error", "message": str(exc)}), 404
-    payload = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+    # o MySQL devolve datas como datetime, que o json nao converte sozinho
+    payload = json.dumps(
+        data,
+        ensure_ascii=False,
+        indent=2,
+        default=lambda value: value.isoformat() if hasattr(value, "isoformat") else str(value),
+    ).encode("utf-8")
     return send_file(
         io.BytesIO(payload),
         mimetype="application/json",

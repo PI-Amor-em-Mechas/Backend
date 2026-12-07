@@ -11,11 +11,12 @@ import socket
 import threading
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, request
+from flask import Flask, redirect, request, send_from_directory
 from flask_socketio import SocketIO, disconnect as ws_disconnect, emit
 
 from . import config
 from . import db
+from .security import PROFILE_ADMIN, current_profile
 from .routes import auth as auth_bp
 from .routes import employees as employees_bp
 from .routes import lgpd as lgpd_bp
@@ -164,6 +165,33 @@ def _preload_models() -> None:
         except Exception:
             LOGGER.exception("Falha ao pre-carregar encoder de biometria de voz")
 
+def _register_react_ui(app: Flask) -> None:
+    """Serve as telas em React (web/) no lugar dos templates antigos.
+
+    Defina PONTO_UI=classico para voltar as telas antigas. As regras de acesso
+    sao as mesmas das rotas originais.
+    """
+    pages = {"/", "/login", "/recognition-window", "/register-window"}
+    build_dir = os.path.join(app.static_folder or "", "app")
+    if os.getenv("PONTO_UI", "").strip().lower() == "classico":
+        return
+
+    @app.before_request
+    def _serve_react():
+        if request.method != "GET" or request.path not in pages:
+            return None
+        if not os.path.isfile(os.path.join(build_dir, "index.html")):
+            return None
+        profile = current_profile()
+        if request.path == "/login":
+            if profile is not None:
+                return redirect("/")
+        elif profile is None:
+            return redirect("/login")
+        elif request.path == "/register-window" and profile != PROFILE_ADMIN:
+            return redirect("/")
+        return send_from_directory(build_dir, "index.html", max_age=0)
+
 def create_app() -> tuple[Flask, SocketIO]:
     global socketio
 
@@ -202,6 +230,7 @@ def create_app() -> tuple[Flask, SocketIO]:
     )
 
     _register_voice_handlers(socketio)
+    _register_react_ui(app)
     return app, socketio
 
 def _build_voice_recognizer():
