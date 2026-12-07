@@ -5,6 +5,8 @@ import br.com.amorEmMechas_Formulario.api.para.formulario.entity.arquivo.StatusV
 import br.com.amorEmMechas_Formulario.api.para.formulario.exception.IdNotFoundException;
 import br.com.amorEmMechas_Formulario.api.para.formulario.repository.arquivo.ArquivoRepository;
 import br.com.amorEmMechas_Formulario.api.para.formulario.repository.paciente.PacienteRepository;
+import br.com.amorEmMechas_Formulario.api.para.formulario.repository.kitAmor.KitAmorRepository;
+import br.com.amorEmMechas_Formulario.api.para.formulario.entity.kitAmor.KitAmor;
 import br.com.amorEmMechas_Formulario.api.para.formulario.entity.paciente.Paciente;
 import br.com.amorEmMechas_Formulario.api.para.formulario.security.JwtTokenProvider;
 import br.com.amorEmMechas_Formulario.api.para.formulario.security.PhiEncryptionUtil;
@@ -39,16 +41,19 @@ public class ArquivoService {
     private final PacienteRepository pacienteRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final PhiEncryptionUtil phiEncryptionUtil;
+    private final KitAmorRepository kitAmorRepository;
 
     @Value("${app.upload.dir:uploads}")
     private String uploadDir;
 
     public ArquivoService(ArquivoRepository arquivoRepository, PacienteRepository pacienteRepository,
-                          JwtTokenProvider jwtTokenProvider, PhiEncryptionUtil phiEncryptionUtil) {
+                          JwtTokenProvider jwtTokenProvider, PhiEncryptionUtil phiEncryptionUtil,
+                          KitAmorRepository kitAmorRepository) {
         this.arquivoRepository = arquivoRepository;
         this.pacienteRepository = pacienteRepository;
         this.jwtTokenProvider = jwtTokenProvider;
         this.phiEncryptionUtil = phiEncryptionUtil;
+        this.kitAmorRepository = kitAmorRepository;
     }
 
     @PostConstruct
@@ -186,8 +191,19 @@ public class ArquivoService {
             Paciente paciente = arquivo.getPaciente();
             paciente.setStatusSolicitacao(br.com.amorEmMechas_Formulario.api.para.formulario.entity.paciente.StatusSolicitacao.CONCLUIDA);
             pacienteRepository.save(paciente);
+            criarKitSeNaoExistir(paciente);
         }
         return atualizado;
+    }
+
+    private void criarKitSeNaoExistir(Paciente paciente) {
+        if (!kitAmorRepository.findByPacienteIdOrderByIdAsc(paciente.getId()).isEmpty()) return;
+        KitAmor kit = new KitAmor();
+        kit.setPaciente(paciente);
+        kit.setSolicitante(paciente.getSolicitante());
+        kit.setCorPeruca("A definir");
+        kit.setStatusEntrega("PREPARANDO");
+        kitAmorRepository.save(kit);
     }
 
     private boolean solicitacaoPodeSerConcluida(Paciente paciente) {

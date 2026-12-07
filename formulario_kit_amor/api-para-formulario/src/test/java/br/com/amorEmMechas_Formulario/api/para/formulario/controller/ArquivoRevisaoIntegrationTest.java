@@ -47,6 +47,7 @@ class ArquivoRevisaoIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired ArquivoRepository arquivos;
     @Autowired PacienteRepository pacientes;
+    @Autowired br.com.amorEmMechas_Formulario.api.para.formulario.repository.kitAmor.KitAmorRepository kits;
 
     private Paciente paciente() {
         Paciente paciente = new Paciente();
@@ -98,6 +99,26 @@ class ArquivoRevisaoIntegrationTest {
                 .andExpect(jsonPath("$").isEmpty());
         mvc.perform(get("/arquivos/{id}/download", id).with(user("atendente").roles("ATENDENTE")))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void aprovacaoDoLaudoConcluiSolicitacaoECriaUmKit() throws Exception {
+        Paciente paciente = paciente();
+        paciente.setStatusSolicitacao(br.com.amorEmMechas_Formulario.api.para.formulario.entity.paciente.StatusSolicitacao.ATIVA);
+        pacientes.saveAndFlush(paciente);
+        Integer id = enviar(paciente.getId());
+        mvc.perform(patch("/arquivos/{id}/validacao", id).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"decisao\":\"APROVADO\"}")).andExpect(status().isOk());
+        assertThat(pacientes.findById(paciente.getId()).orElseThrow().getStatusSolicitacao())
+                .isEqualTo(br.com.amorEmMechas_Formulario.api.para.formulario.entity.paciente.StatusSolicitacao.CONCLUIDA);
+        assertThat(kits.findByPacienteIdOrderByIdAsc(paciente.getId())).hasSize(1);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void usuarioComumNaoBaixaDocumentoAprovado() throws Exception {
+        Integer id = registro(StatusValidacao.APROVADO, null).getId();
+        mvc.perform(get("/arquivos/{id}/download", id)).andExpect(status().isForbidden());
     }
 
     @Test
@@ -193,18 +214,17 @@ class ArquivoRevisaoIntegrationTest {
                 {"motivo":"Tratamento","tipoCancer":"Nao se aplica","justificativa":"Teste",
                 "dtInicioTratamento":"2026-01-01","tipoAtendimento":"SUS","pacienteId":%d,"relatorioMedicoId":%d}
                 """.formatted(paciente.getId(), arquivo.getId());
-        for (StatusValidacao estado : new StatusValidacao[]{StatusValidacao.PENDENTE, StatusValidacao.REJEITADO}) {
-            arquivo.setStatusValidacao(estado);
-            arquivos.saveAndFlush(arquivo);
-            mvc.perform(post("/dados-medicos").contentType(MediaType.APPLICATION_JSON).content(body))
-                    .andExpect(status().isConflict());
-        }
+        arquivo.setStatusValidacao(StatusValidacao.REJEITADO);
+        arquivos.saveAndFlush(arquivo);
+        mvc.perform(post("/dados-medicos").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict());
         arquivo.setStatusValidacao(StatusValidacao.APROVADO);
         arquivo.setPaciente(paciente());
         arquivos.saveAndFlush(arquivo);
         mvc.perform(post("/dados-medicos").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
         arquivo.setPaciente(paciente);
+        arquivo.setStatusValidacao(StatusValidacao.PENDENTE);
         arquivos.saveAndFlush(arquivo);
         mvc.perform(post("/dados-medicos").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated());

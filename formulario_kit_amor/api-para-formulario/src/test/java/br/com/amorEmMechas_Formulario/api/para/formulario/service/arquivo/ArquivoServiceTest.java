@@ -40,6 +40,8 @@ class ArquivoServiceTest {
     private ArquivoRepository arquivoRepository;
     @Mock
     private PacienteRepository pacienteRepository;
+    @Mock
+    private br.com.amorEmMechas_Formulario.api.para.formulario.repository.kitAmor.KitAmorRepository kitAmorRepository;
 
     @Mock
     private JwtTokenProvider jwtTokenProvider;
@@ -59,7 +61,7 @@ class ArquivoServiceTest {
         phiEncryptionUtil = new PhiEncryptionUtil();
         ReflectionTestUtils.setField(phiEncryptionUtil, "encryptionKey",
                 java.util.Base64.getEncoder().encodeToString(new byte[32]));
-        arquivoService = new ArquivoService(arquivoRepository, pacienteRepository, jwtTokenProvider, phiEncryptionUtil);
+        arquivoService = new ArquivoService(arquivoRepository, pacienteRepository, jwtTokenProvider, phiEncryptionUtil, kitAmorRepository);
         ReflectionTestUtils.setField(arquivoService, "uploadDir", tempDir.toString());
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 "revisor", "", List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));

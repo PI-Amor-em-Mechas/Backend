@@ -158,7 +158,8 @@ public class DadosMedicosService {
     }
 
     private void validarRelatorio(Arquivo arquivo, Integer pacienteId, boolean exigirAprovacao) {
-        if (exigirAprovacao && arquivo.getStatusValidacao() != StatusValidacao.APROVADO) {
+        if (arquivo.getStatusValidacao() == StatusValidacao.REJEITADO
+                || (exigirAprovacao && arquivo.getStatusValidacao() != StatusValidacao.APROVADO)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O laudo ainda nao foi aprovado");
         }
         if (!"RELATORIO_MEDICO".equals(arquivo.getTipo()) || arquivo.getPaciente() == null

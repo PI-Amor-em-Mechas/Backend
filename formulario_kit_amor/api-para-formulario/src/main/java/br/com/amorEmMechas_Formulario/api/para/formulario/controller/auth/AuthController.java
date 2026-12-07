@@ -32,7 +32,7 @@ import java.util.Set;
 public class AuthController {
 
     private static final Set<String> ROLES_ELEVADAS = Set.of(
-            "ROLE_ADMIN", "ROLE_MEDICO", "ROLE_ENFERMEIRO"
+            "ROLE_ADMIN", "ROLE_MEDICO", "ROLE_ENFERMEIRO", "ROLE_ATENDENTE"
     );
 
     private final AuthenticationManager authenticationManager;

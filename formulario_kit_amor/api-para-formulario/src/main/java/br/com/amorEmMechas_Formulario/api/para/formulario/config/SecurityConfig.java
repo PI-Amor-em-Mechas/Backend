@@ -145,7 +145,7 @@ public class SecurityConfig {
                         ).hasAnyRole("ADMIN", "MEDICO", "ENFERMEIRO", "ATENDENTE")
 
                         // Arquivos (laudos) - listar/baixar exige autenticaÃ§Ã£o; upload jÃ¡ Ã© publico acima
-                        .requestMatchers("/arquivos/**").authenticated()
+                        .requestMatchers("/arquivos/**").hasAnyRole("ADMIN", "MEDICO", "ENFERMEIRO", "ATENDENTE")
 
                         .anyRequest().authenticated()
                 )

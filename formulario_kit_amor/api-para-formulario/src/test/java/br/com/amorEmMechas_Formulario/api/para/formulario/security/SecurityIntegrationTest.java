@@ -171,6 +171,15 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    @DisplayName("Registro publico de atendente retorna 403")
+    void registroAtendenteSemAdminRetorna403() throws Exception {
+        mockMvc.perform(post("/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"novoAtendente\",\"password\":\"senha123\",\"role\":\"ROLE_ATENDENTE\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("Registro de role elevada com admin retorna 201")
     void registroRoleElevadaComAdminRetorna201() throws Exception {
         String token = jwtTokenProvider.generateTokenFromUsername("admin");

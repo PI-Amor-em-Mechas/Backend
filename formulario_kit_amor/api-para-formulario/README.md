@@ -96,8 +96,9 @@ Nao ha OCR, comparacao automatica ou dependencia de Tesseract.
 - `GET /arquivos/{id}` retorna status, observacao, `dataUpload` e `validadoEm`.
   Downloads continuam autenticados; documentos nao aprovados so podem ser
   baixados pela equipe revisora.
-- Criar ou atualizar dados medicos exige laudo aprovado e associado ao mesmo
-  paciente. Um laudo pendente/rejeitado retorna `409`, sem persistir alteracoes.
+- Os dados medicos sao criados no envio do formulario, com o laudo ainda
+  pendente. Laudo rejeitado retorna `409`; atualizar exige laudo aprovado.
+- A aprovacao do laudo conclui a solicitacao e cria o kit (`PREPARANDO`).
 
 Uploads permitem PDF, JPG/JPEG e PNG, ate 10 MiB. O servidor normaliza nomes,
 confere extensao/MIME, inicio/fim do PDF e decodificacao de imagens. Nao ha
