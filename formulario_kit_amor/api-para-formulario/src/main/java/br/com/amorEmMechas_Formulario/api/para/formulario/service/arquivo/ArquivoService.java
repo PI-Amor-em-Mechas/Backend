@@ -7,6 +7,7 @@ import br.com.amorEmMechas_Formulario.api.para.formulario.repository.arquivo.Arq
 import br.com.amorEmMechas_Formulario.api.para.formulario.repository.paciente.PacienteRepository;
 import br.com.amorEmMechas_Formulario.api.para.formulario.entity.paciente.Paciente;
 import br.com.amorEmMechas_Formulario.api.para.formulario.security.JwtTokenProvider;
+import br.com.amorEmMechas_Formulario.api.para.formulario.security.PhiEncryptionUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -37,15 +38,17 @@ public class ArquivoService {
     private final ArquivoRepository arquivoRepository;
     private final PacienteRepository pacienteRepository;
     private final JwtTokenProvider jwtTokenProvider;
+    private final PhiEncryptionUtil phiEncryptionUtil;
 
     @Value("${app.upload.dir:uploads}")
     private String uploadDir;
 
     public ArquivoService(ArquivoRepository arquivoRepository, PacienteRepository pacienteRepository,
-                          JwtTokenProvider jwtTokenProvider) {
+                          JwtTokenProvider jwtTokenProvider, PhiEncryptionUtil phiEncryptionUtil) {
         this.arquivoRepository = arquivoRepository;
         this.pacienteRepository = pacienteRepository;
         this.jwtTokenProvider = jwtTokenProvider;
+        this.phiEncryptionUtil = phiEncryptionUtil;
     }
 
     @PostConstruct
@@ -125,7 +128,7 @@ public class ArquivoService {
         String nomeUnico = UUID.randomUUID() + "_" + nomeSeguro;
         Path destino = Paths.get(uploadDir).toAbsolutePath().normalize().resolve(nomeUnico);
         try {
-            Files.write(destino, conteudo);
+            Files.write(destino, phiEncryptionUtil.encryptBytes(conteudo));
             arquivo.setNomeOriginal(nomeSeguro);
             arquivo.setNome(nomeUnico);
             arquivo.setMimeType(mime);
@@ -223,6 +226,6 @@ public class ArquivoService {
         if (!path.startsWith(uploadRoot)) {
             throw new AccessDeniedException("Caminho de arquivo fora do diretorio gerenciado");
         }
-        return Files.readAllBytes(path);
+        return phiEncryptionUtil.decryptBytes(Files.readAllBytes(path));
     }
 }

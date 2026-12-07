@@ -4,6 +4,7 @@ import br.com.amorEmMechas_Formulario.api.para.formulario.entity.arquivo.Arquivo
 import br.com.amorEmMechas_Formulario.api.para.formulario.entity.arquivo.StatusValidacao;
 import br.com.amorEmMechas_Formulario.api.para.formulario.repository.paciente.PacienteRepository;
 import br.com.amorEmMechas_Formulario.api.para.formulario.security.JwtTokenProvider;
+import br.com.amorEmMechas_Formulario.api.para.formulario.security.PhiEncryptionUtil;
 import br.com.amorEmMechas_Formulario.api.para.formulario.exception.IdNotFoundException;
 import br.com.amorEmMechas_Formulario.api.para.formulario.repository.arquivo.ArquivoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,11 +51,15 @@ class ArquivoServiceTest {
     Path tempDir;
 
     private ArquivoService arquivoService;
+    private PhiEncryptionUtil phiEncryptionUtil;
     private Arquivo arquivoMock;
 
     @BeforeEach
     void setUp() {
-        arquivoService = new ArquivoService(arquivoRepository, pacienteRepository, jwtTokenProvider);
+        phiEncryptionUtil = new PhiEncryptionUtil();
+        ReflectionTestUtils.setField(phiEncryptionUtil, "encryptionKey",
+                java.util.Base64.getEncoder().encodeToString(new byte[32]));
+        arquivoService = new ArquivoService(arquivoRepository, pacienteRepository, jwtTokenProvider, phiEncryptionUtil);
         ReflectionTestUtils.setField(arquivoService, "uploadDir", tempDir.toString());
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 "revisor", "", List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
@@ -201,5 +206,40 @@ class ArquivoServiceTest {
 
         // Assert
         assertArrayEquals(new byte[]{10, 20, 30}, resultado);
+    }
+
+    // -------------------------------------------------------
+    // criptografia dos arquivos
+    // -------------------------------------------------------
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"RELATORIO_MEDICO", "FOTO_CABELO"})
+    @DisplayName("upload: deve gravar cifrado no disco e devolver o original no download")
+    void upload_deveGravarCifrado_eDownloadDevolverOriginal(String tipo) throws IOException {
+        byte[] original = "%PDF-1.7\nconteudo sigiloso\n%%EOF".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        when(multipartFile.getOriginalFilename()).thenReturn("documento.pdf");
+        when(multipartFile.getContentType()).thenReturn("application/pdf");
+        when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream(original));
+        when(arquivoRepository.save(any(Arquivo.class))).thenAnswer(chamada -> chamada.getArgument(0));
+
+        Arquivo salvo = arquivoService.upload(multipartFile, tipo);
+        byte[] noDisco = java.nio.file.Files.readAllBytes(Path.of(salvo.getCaminhoArquivo()));
+        when(arquivoRepository.findById(1)).thenReturn(Optional.of(salvo));
+
+        String textoNoDisco = new String(noDisco, java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertTrue(textoNoDisco.startsWith("AEM1"));
+        assertFalse(textoNoDisco.contains("%PDF"));
+        assertFalse(textoNoDisco.contains("sigiloso"));
+        assertEquals(original.length, salvo.getTamanho());
+        assertArrayEquals(original, arquivoService.getConteudo(1));
+    }
+
+    @Test
+    @DisplayName("criptografia: arquivo adulterado nao pode ser descriptografado")
+    void decryptBytes_deveFalhar_quandoArquivoAdulterado() {
+        byte[] cifrado = phiEncryptionUtil.encryptBytes(new byte[]{1, 2, 3});
+        cifrado[cifrado.length - 1] ^= 1;
+
+        assertThrows(RuntimeException.class, () -> phiEncryptionUtil.decryptBytes(cifrado));
     }
 }

@@ -6,6 +6,7 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.Base64;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +25,8 @@ public class PhiEncryptionUtil {
     private static final String ALGORITHM = "AES/GCM/NoPadding";
     private static final int GCM_TAG_LENGTH = 128;
     private static final int IV_LENGTH = 12;
+    /** Marca os arquivos cifrados, para diferenciar dos salvos antes da criptografia. */
+    private static final byte[] CABECALHO_ARQUIVO = "AEM1".getBytes(StandardCharsets.US_ASCII);
 
     @Value("${hl7.security.encryption.key}")
     private String encryptionKey;
@@ -59,6 +62,48 @@ public class PhiEncryptionUtil {
             return Base64.getEncoder().encodeToString(result);
         } catch (Exception e) {
             throw new RuntimeException("Erro ao criptografar dados médicos", e);
+        }
+    }
+
+    /**
+     * Criptografa o conteudo de um arquivo. Formato: cabecalho + IV + conteudo cifrado.
+     */
+    public byte[] encryptBytes(byte[] conteudo) {
+        try {
+            byte[] iv = new byte[IV_LENGTH];
+            new SecureRandom().nextBytes(iv);
+
+            Cipher cipher = Cipher.getInstance(ALGORITHM);
+            cipher.init(Cipher.ENCRYPT_MODE, getKey(), new GCMParameterSpec(GCM_TAG_LENGTH, iv));
+            byte[] cifrado = cipher.doFinal(conteudo);
+
+            byte[] resultado = Arrays.copyOf(CABECALHO_ARQUIVO,
+                    CABECALHO_ARQUIVO.length + IV_LENGTH + cifrado.length);
+            System.arraycopy(iv, 0, resultado, CABECALHO_ARQUIVO.length, IV_LENGTH);
+            System.arraycopy(cifrado, 0, resultado, CABECALHO_ARQUIVO.length + IV_LENGTH, cifrado.length);
+            return resultado;
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao criptografar arquivo", e);
+        }
+    }
+
+    /**
+     * Descriptografa o conteudo de um arquivo. Arquivos sem o cabecalho sao anteriores
+     * a criptografia e voltam como estao.
+     */
+    public byte[] decryptBytes(byte[] armazenado) {
+        int inicio = CABECALHO_ARQUIVO.length;
+        if (armazenado.length < inicio
+                || !Arrays.equals(armazenado, 0, inicio, CABECALHO_ARQUIVO, 0, inicio)) {
+            return armazenado;
+        }
+        try {
+            Cipher cipher = Cipher.getInstance(ALGORITHM);
+            cipher.init(Cipher.DECRYPT_MODE, getKey(),
+                    new GCMParameterSpec(GCM_TAG_LENGTH, armazenado, inicio, IV_LENGTH));
+            return cipher.doFinal(armazenado, inicio + IV_LENGTH, armazenado.length - inicio - IV_LENGTH);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao descriptografar arquivo", e);
         }
     }
 
