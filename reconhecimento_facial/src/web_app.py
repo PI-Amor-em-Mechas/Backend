@@ -36,6 +36,8 @@ socketio: SocketIO | None = None
 _voice_sessions: dict[str, VoiceSession] = {}
 
 KEYWORD = "salvar"
+# O reconhecedor costuma entender "salva" quando o R final nao e pronunciado.
+KEYWORD_VARIANTS = {KEYWORD, "salva"}
 CLEAR_KEYWORD = "apagar"
 VOICE_NOT_AUTH_MSG = "Sessao de voz nao autenticada."
 VOICE_BYTES_PER_SAMPLE = 2  # PCM16-LE mono
@@ -229,9 +231,10 @@ def _check_and_clear(session: VoiceSession, new_text: str) -> bool:
 
 def _check_and_save(session: VoiceSession, new_text: str) -> dict | None:
     stripped = new_text.strip()
-    if not stripped.endswith(KEYWORD):
+    words = stripped.split()
+    if not words or words[-1].lower() not in KEYWORD_VARIANTS:
         return None
-    text_part = stripped[: -len(KEYWORD)].strip()
+    text_part = " ".join(words[:-1])
     combined = (
         (session.accumulated_text + " " + text_part).strip()
         if session.accumulated_text
